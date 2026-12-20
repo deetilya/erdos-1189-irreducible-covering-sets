@@ -1,0 +1,410 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[left=31mm,right=31mm,top=28mm,bottom=28mm,headheight=15pt,headsep=14pt,footskip=27pt]{geometry}
+\usepackage{tikz}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Counting irreducible covering sets by prime extensions},pdfauthor={Raditya Muhyidin Wijaya},pdfsubject={Combinatorial number theory and covering systems. Preprint.},pdfcreator={LaTeX}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sect}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\makeatletter
+\def\ps@review{%
+  \def\@oddhead{\vbox{\hbox to \textwidth{\small\scshape Counting irreducible covering sets by prime extensions\hfil\thepage}\vskip5pt\hrule height .35pt}}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{}\let\@evenfoot}
+\makeatother
+\pagestyle{review}
+\raggedbottom
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\emergencystretch}{1.4em}
+\newcommand{\Div}{\mathcal D}
+\newcommand{\fresh}{\mathcal H}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\DeclareMathOperator{\lcm}{lcm}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Counting irreducible covering sets\\[3pt] by prime extensions\par}
+\vspace{9pt}
+{\large Raditya Muhyidin Wijaya\par}
+\vspace{4pt}
+{\small 20 December 2026\par}
+\end{center}
+\begin{abstract}
+Let $I(k)$ count sets of $k$ distinct moduli greater than one which admit a covering of the integers but lose this property on deletion of any modulus, even if all residues may be reassigned. We give an independent lower bound matching the upper bound from the enumeration of minimal covering systems by Balister, Bollob{\'a}s, Morris, Sahasrabudhe and Tiba. Along a fixed chain of periods, each multiplication by a prime $p$ allows an arbitrary choice of $p-1$ newly available divisors. A lifting argument proves irreducibility, and a block count gives the sharp constant. The resulting asymptotic for Erd{\H o}s Problem~\#1189(i), previously claimed by Pickhardt and Omniscience Research Agent, is formalized in Lean~4.
+\end{abstract}
+\noindent{\small\textbf{Keywords.} Covering systems, irreducible covering sets, prime number theorem, Lean~4.\\
+\textbf{Mathematics Subject Classification (2020).} 11B25, 11A07, 11N05, 03B35.}
+
+\section{Introduction and main theorem}
+A \emph{covering system} is a finite family of residue classes whose union is $\Z$. It is \emph{minimal} if deleting any class destroys the cover. A finite set $M$ of distinct integers greater than one is a \emph{covering set} if some choice of one class $a_d\bmod d$ for each $d\in M$ covers $\Z$. It is \emph{irreducible} if no proper subset is a covering set. Write $I(k)$ for the number of such irreducible sets of size $k$.
+
+Erd{\H o}s~\cite[p.~95]{erdos} asked how many there are. We address the first part of Problem~\#1189 in Bloom's catalogue~\cite{bloom}, on the logarithmic scale. All logarithms are natural. Put
+\[
+ \tau=\sum_{t=1}^{\infty}\log^2\!\left(\frac{t+1}{t}\right),\qquad
+ C=\frac{4\sqrt{\tau}}3,\qquad L(k)=\frac{k^{3/2}}{\sqrt{\log k}}\quad(k>1).
+\]
+Here $0<\tau<\infty$ since $\log(1+1/t)\le 1/t$.
+
+\begin{theorem}\label{main}
+As $k\to\infty$, one has $\displaystyle\log I(k)\sim \frac{4\sqrt{\tau}}3\,\frac{k^{3/2}}{\sqrt{\log k}}$.
+\end{theorem}
+
+Every covering assignment on an irreducible set is minimal. The converse would require ruling out all new assignments after a deletion. Benyovszky~\cite{ben} showed that for systems with distinct moduli greater than one the converse holds through ten moduli and fails at every size from eleven onwards.
+
+\clearpage
+\sect{Prior work}
+For $N=\prod_p p^{e_p}$ write $f(N)=\sum_p e_p(p-1)$. Simpson~\cite{simpson} proved that a minimal system $\mathcal A$ of least common multiple $N$ satisfies
+\begin{equation}\label{simp}
+ 1+f(N)\le|\mathcal A|.
+\end{equation}
+As observed in~\cite{bbmst}, $p\le 2^{p-1}$ gives $N\le 2^{|\mathcal A|-1}$. Thus every modulus of an irreducible $k$-set is at most $2^{k-1}$ and $I(k)$ is finite. Sun~\cite{sun} settled part~(iv) of Erd{\H o}s's problem by showing that the divisors greater than one of $2^{p-1}p$ form an irreducible covering set for every odd prime $p$.
+
+Balister, Bollob{\'a}s, Morris, Sahasrabudhe and Tiba (BBMST)~\cite{bbmst} counted minimal covering systems of size $k$, allowing repeated moduli. Their count is $\exp((C+o(1))L(k))$. Choosing one witness for each irreducible set gives an injection into these systems, hence the desired upper bound. In the reverse direction, even among systems with distinct moduli, forgetting the residues can identify many systems.
+
+On 28 July 2026 Pickhardt and Omniscience Research Agent~\cite{pick} posted an informal proof claim for the same asymptotic and for parts~(ii) and~(iii). Their summary invokes BBMST frames and the sufficient condition $|T|\le f(\lcm T)$ for every nonempty proper subset $T$ of a covering set, using~\eqref{simp}. We make no priority claim for Theorem~\ref{main}.
+
+Our contribution is an independent block count for sets and its integration with the upper bound in Lean~4. The finite construction is elementary. We prove irreducibility directly, count unordered subsets of new divisors, and use the prime number theorem only to evaluate the schedule. Section~\ref{formal} records the provenance of the frame argument and the upstream formalizations.
+
+\section{Prime extensions and irreducibility}
+Let $\Div(P)$ denote the positive divisors of $P\ge1$. A prime extension replaces $P$ by $Pp$ for a prime $p$, possibly dividing $P$. Its \emph{fresh divisors} are
+\[
+ \fresh(P,p)=\Div(Pp)\setminus\Div(P).
+\]
+The condition that a modulus is fresh controls the number of lifts of a residue it can exclude.
+
+\begin{lemma}\label{lift}
+For any integer $x$, one congruence modulo $d\in\fresh(P,p)$ holds for at most one of the $p$ integers $x+iP$, $0\le i<p$. Consequently fewer than $p$ such congruences leave a lift of $x\bmod P$ uncovered.
+\end{lemma}
+\begin{proof}
+Two hits would give $d\mid (i-j)P$ with $0<|i-j|<p$. Since $d\mid pP$ and $\gcd(i-j,p)=1$, this implies $d\mid P$, a contradiction. The last assertion follows by counting the excluded lifts.
+\end{proof}
+\clearpage
+
+\sect{Layers and the final period}
+Start at $P_0=1$ and form $P_{i+1}=P_i p_i$ for $0\le i<h$. At step $i$ choose a layer
+\[
+ S_i\subseteq\fresh(P_i,p_i),\qquad |S_i|=p_i-1.
+\]
+The layers are disjoint because every earlier modulus divides $P_i$. Call their union $M$ a partial set with period $P_h$. We allow intermediate periods to occur as moduli.
+
+\begin{proposition}\label{anchor}
+If $P_h>1$ and $P_h\notin M$, then $M\cup\{P_h\}$ is an irreducible covering set of size $1+\sum_{i<h}(p_i-1)$.
+\end{proposition}
+\begin{proof}
+Index each $S_i$ bijectively by $1\le r<p_i$, and assign the class $rP_i$ modulo the corresponding divisor. Assign $0$ modulo the final period, called the anchor. For an integer $z$ not divisible by $P_h$, take the first $i$ with $P_{i+1}\nmid z$. Then $P_i\mid z$, and $z\equiv rP_i\bmod P_{i+1}$ for some $1\le r<p_i$. The corresponding class covers $z$ since its modulus divides $P_{i+1}$. The anchor covers all remaining integers.
+
+Now take any proper subset and assign its residues arbitrarily. If the anchor is absent, start with $0\bmod 1$ and lift successively by Lemma~\ref{lift}, avoiding the retained classes of each layer. Every earlier avoidance persists because its modulus divides the current period.
+
+If the anchor remains, write $b$ for its new residue. Some layer $i$ has lost at least one modulus, leaving at most $p_i-2$ classes. At this step also forbid
+\[
+                     z\equiv b\pmod {P_{i+1}}.
+\]
+The modulus $P_{i+1}$ is fresh, and there are still fewer than $p_i$ constraints. The same lifting argument now avoids the anchor as well, since $P_{i+1}\mid P_h$. Thus no assignment on the subset covers $\Z$.
+\end{proof}
+
+\sect{Counting without multiplicity}
+Fix the prime sequence. If the old partial set is $M$ and the new layer is $S$, then
+\[
+ (M\cup S)\cap\Div(P)=M,\qquad (M\cup S)\setminus\Div(P)=S.
+\]
+Iterating this recovery backwards shows that all choices give distinct partial sets. Thus an extension multiplies their number by exactly
+$\binom{|\fresh(P,p)|}{p-1}$. In particular there is no factor for permutations of the chosen moduli or for assigning the residues.
+
+\sect{Closing a partial set}
+Suppose $P\ge4$ is even and $3\nmid P$. Append the prime $3$ with layer $\{3,6\}$ and then insert the anchor $3P$. Both layer moduli are fresh and $3P>6$ cannot occur in the enlarged union. Proposition~\ref{anchor} applies. Filtering by divisibility into $P$ recovers the original set, so this adds exactly three moduli without losing any choices.
+\clearpage
+\sect{Divisor growth}
+Write $d(P)=|\Div(P)|$. For $t\ge1$ put
+\[
+ \lambda_t=\log\frac{t+1}{t},\qquad \tau_T=\sum_{t=1}^T\lambda_t^2.
+\]
+If $e=\nu_p(P)$ and $H=|\fresh(P,p)|$, then the fresh divisors use precisely the exponent $e+1$ of $p$. Factoring off the $p$-part gives
+\begin{equation}\label{fresh}
+ d(P)=(e+1)H,\qquad d(Pp)=(e+2)H.
+\end{equation}
+Thus $\lambda_{e+1}$ is the marginal increase of $\log d(P)$.
+
+Start with $B\ge2$ binary extensions. They force the partial set $\{2,4,\ldots,2^B\}$, with $P=2^B$ and $d(P)=B+1$. We use only primes greater than three until closing. At each stage keep lower bounds $x$ and $D$ such that there are at least $\exp x$ partial sets of the same size and period $P$, and
+\[
+                         d(P)\ge (B+1)\exp D.
+\]
+Initially $x=D=0$. The next estimate turns divisor growth into a count of sets.
+
+\begin{lemma}\label{layer}
+Suppose $p>3$ is prime, $\nu_p(P)\le t-1$, $2pt\le B$ and $0\le u\le D$. A layer of size $p-1$ at $p$ permits the updates
+\[
+ P\longmapsto Pp,\qquad x\longmapsto x+(p-1)u,\qquad
+ D\longmapsto D+\lambda_t.
+\]
+For a finite set $S$ of distinct primes satisfying these conditions with the same $t,u$, the increases of $x,D$ may be taken to be $u\sum_{p\in S}(p-1)$ and $|S|\lambda_t$, respectively.
+\end{lemma}
+\begin{proof}
+By~\eqref{fresh} and monotonicity of $\lambda_t$, the logarithmic divisor gain is at least $\lambda_t$. Put $w=p-1$. The number of available moduli satisfies
+\[
+ H\ge\frac{B+1}{t}\exp D\ge 2w\exp u.
+\]
+As $\exp u\ge1$, we have $H-w+1\ge w\exp u$. Hence
+\[
+             \binom Hw\ge \frac{(H-w+1)^w}{w^w}\ge\exp(wu).
+\]
+Recovery of the old set and the new layer proves the bound for $x$. For the assertion about $S$, process the primes in any fixed order. The exponents of the remaining primes are unchanged and the divisor bound only improves.
+\end{proof}
+
+The binary extensions serve two purposes. They supply the factor $B+1$ needed to absorb the cost of selecting distinct divisors, and each uses exactly one modulus. We can therefore choose $B$ after calculating the cost of all other layers.
+\clearpage
+
+\section{The block schedule and marginal gains}\label{schedule}
+A layer with index $t$ at $p$ costs $p-1$ moduli and increases the logarithmic divisor bound by $\lambda_t$. To see why their ratio matters, consider two available layers with costs $w,w'$ and gains $\lambda,\lambda'$. Using the full current divisor bound in Lemma~\ref{layer}, their order affects the count through the cross term $w'\lambda$ or $w\lambda'$. The first order is better when $w/\lambda<w'/\lambda'$. This is the arithmetic ordering in BBMST~\cite[Definition~5.4]{bbmst}. We group the related ratios $p/\lambda_t$ into intervals and discard gains within the current block when counting choices.
+
+Fix positive integers $T,m$, a real $a>0$ and $k>1$. Put
+\[
+ X=\sqrt{k\log k},\qquad Y=\sqrt{k/\log k},\qquad XY=k.
+\]
+For $0\le j<m$ and $1\le t\le T$ define the cell
+\begin{equation}\label{cells}
+ S_{jt}=\{p>3\text{ prime}:ja\lambda_t X<p\le(j+1)a\lambda_t X\}.
+\end{equation}
+Process blocks in increasing $j$, cells within a block in increasing $t$, and the primes of each cell in a fixed order. A prime may occur at several indices $t$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\definecolor{ink}{RGB}{26,74,94}
+\foreach \t/\w/\y in {1/2.55/2.6,2/1.492/1.9,3/1.058/1.2}{
+ \node[left] at (-.14,\y) {$t=\t$};
+ \foreach \j in {0,1,2,3}{
+  \ifnum\j=1 \def\shadeval{ink!24}\else\def\shadeval{black!4}\fi
+  \draw[draw=ink,fill=\shadeval] (\j*\w,\y-.26) rectangle ({(\j+1)*\w},\y+.26);
+  \node at ({(\j+.5)*\w},\y) {$S_{\j\t}$};
+ }}
+\draw[->] (0,.65)--(10.85,.65) node[right] {$p/(aX)$};
+\foreach \j in {0,1,2,3,4}{
+ \draw (\j*2.55,.7)--(\j*2.55,.58) node[below] {\ifcase\j $0$\or $\lambda_1$\else $\j\lambda_1$\fi};}
+\node[anchor=west,text=ink] at (5.2,1.2) {Shading marks block $j=1$.};
+\node (p) at (.4,-.69) {$P$};
+\node (q) at (2.65,-.69) {$Pp$};
+\draw[->,thick] (p)--node[above] {$\times p$} (q);
+\foreach \i in {0,...,7}{
+ \draw[ink] ({3.75+.39*\i},-.69) circle (.124);}
+\foreach \i in {0,2,3,6}{\fill[ink] ({3.75+.39*\i},-.69) circle (.124);}
+\node[anchor=west] at (6.9,-.69) {$\binom{8}{4}=70$ possible layers};
+\end{tikzpicture}
+\caption{The cells for $m=4$, $T=3$, drawn to scale. Each row lists prime intervals for one exponent. Below, an example of a single extension with $P=2^7$ and $p=5$. The dots represent $5\cdot 2^r$ for $0\le r\le7$, with four selected.}
+\label{fig}
+\end{figure}
+
+\sect{Exponent control}
+If $p\in S_{jt}$, then for every $s<t$ one has $p\le(j+1)a\lambda_s X$. Thus $p$ has already occurred in row $s$, possibly in this very block. For $s>t$ one has $p>ja\lambda_s X$, so it has never occurred in that row in an earlier block. Each row contains $p$ at most once. Consequently the current exponent is exactly $t-1$. The formal argument needs only the upper bound.
+
+For example, in Figure~\ref{fig} a prime with $0.70<p/(aX)\le0.80$ occurs first in $S_{11}$ and then in $S_{12}$, both in block one. Its third occurrence is in $S_{23}$. The first two layers use the same lower bound for counting choices, even though the second layer already benefits from the divisor growth of the first.
+\clearpage
+
+\sect{Accounting for a block}
+Let $W_j$ be the number of moduli used in block $j$ and $D_j$ its contribution to the logarithmic divisor bound. Write $A_j$ for the increase accumulated before that block. Thus
+\begin{equation}\label{accounts}
+ W_j=\sum_{t=1}^T\sum_{p\in S_{jt}}(p-1),\qquad
+ D_j=\sum_{t=1}^T|S_{jt}|\lambda_t,\qquad
+ A_j=\sum_{i<j}D_i.
+\end{equation}
+In particular $A_0=0$. Denote the total cost and the lower bound for the logarithm of the number of choices by
+\[
+              W=\sum_{j<m}W_j,\qquad G=\sum_{j<m}W_j A_j .
+\]
+The first block contributes nothing directly to $G$, but its divisor gain enters every later term.
+
+\begin{proposition}\label{lower}
+For the schedule~\eqref{cells}, if
+\begin{equation}\label{budget}
+                     W+5+2ma\lambda_1 XT\le k,
+\end{equation}
+then $I(k)>0$ and $\log I(k)\ge G$.
+\end{proposition}
+\begin{proof}
+Take $B=k-W-3$. The hypothesis ensures $B\ge2$ and $B\ge2ma\lambda_1 XT$. Every scheduled prime satisfies $p\le ma\lambda_1X$, so $2pt\le B$ in every cell. Perform the binary extensions first.
+
+At the start of block $j$ there are at least
+\[
+             \exp\!\left(\sum_{i<j}W_i A_i\right)
+\]
+partial sets of size $B+\sum_{i<j}W_i$ with common period $P$ satisfying $d(P)\ge(B+1)\exp A_j$. This holds initially. Throughout block $j$ use the same $u=A_j$ in Lemma~\ref{layer}. The exponent check above permits each application. The size increases by $W_j$, the logarithm of the family size by at least $W_j A_j$, and the logarithmic divisor bound by $D_j$. This proves the induction.
+
+After the $m$ blocks the period is even, at least four and prime to three. Closing with $\{3,6,3P\}$ gives at least $\exp G$ distinct irreducible sets. Each has exactly $B+W+3=k$ moduli.
+\end{proof}
+
+\sect{Why one sequence suffices}
+Once the parameters and the order inside each cell are fixed, the period at every stage is independent of all subset choices. In particular every branch has the same final anchor. This makes the recovery argument uniform over the whole family. No estimate for collisions between different prime sequences is needed. The freedom to spend all unused places on binary layers also avoids an interpolation argument between selected sizes.
+\clearpage
+\section{Asymptotic evaluation and proof of Theorem~\ref{main}}
+Throughout the evaluation $T,m,a$ are fixed and $k\to\infty$. The prime number theorem gives $\pi(x)\sim x/\log x$. In Lean the lower estimate follows from $\theta(x)\sim x$ and $\theta(x)=\sum_{p\le x}\log p\le\pi(x)\log x$ for $x>1$. The upper estimate is supplied by the formalized prime-counting bound.
+
+\begin{lemma}\label{limits}
+For each fixed $j,t$ in the schedule,
+\[
+ \frac{|S_{jt}|}{Y}\longrightarrow 2a\lambda_t,\qquad
+ \frac{D_j}{Y}\longrightarrow 2a\tau_T,\qquad
+ \frac{A_j}{Y}\longrightarrow 2ja\tau_T.
+\]
+Moreover there are explicit bounds $\ell_j\le W_j/k\le U_j$ with
+\[
+          \ell_j\longrightarrow 2ja^2\tau_T,\qquad
+          U_j\longrightarrow 2(j+1)a^2\tau_T.
+\]
+\end{lemma}
+\begin{proof}
+For $c>0$, $\log(cX)=\log c+\tfrac12(\log k+\log\log k)$ and $X/Y=\log k$. Hence $\pi(cX)/Y\to 2c$, also true at $c=0$. Removing the primes two and three changes the count by at most two. Subtracting endpoint counts proves the cell limit, and summing in~\eqref{accounts} gives the next two limits. Since $XY=k$, the endpoints in~\eqref{cells} give
+\[
+ \ell_j=\sum_{t=1}^T\left(ja\lambda_t-\frac1X\right)\frac{|S_{jt}|}{Y},
+ \qquad U_j=\sum_{t=1}^T(j+1)a\lambda_t\frac{|S_{jt}|}{Y}.
+\]
+These bound the normalized cost as asserted, and their limits follow termwise.
+\end{proof}
+
+\begin{proposition}\label{liminf}
+One has $\displaystyle\liminf_{k\to\infty}\frac{\log I(k)}{L(k)}\ge C$.
+\end{proposition}
+\begin{proof}
+Use the upper endpoints for cost and the lower endpoints for counting. By Lemma~\ref{limits}, the left side of~\eqref{budget} divided by $k$ is bounded above by
+\begin{equation}\label{total}
+ \sum_{j<m}U_j+\frac5k+\frac{2ma\lambda_1 T}{Y}
+               \longrightarrow m(m+1)a^2\tau_T.
+\end{equation}
+Since $A_j\ge0$ and $L(k)=kY$, we have
+\begin{equation}\label{benefit}
+ \frac{G}{L(k)}\ge \sum_{j<m}\ell_j\frac{A_j}{Y}
+       \longrightarrow 4a^3\tau_T^2\sum_{j=0}^{m-1}j^2.
+\end{equation}
+The same sum of squares $\tau_T$ appears twice. One factor comes from the lengths of the prime intervals weighted by the costs of their layers. The other comes from weighting those lengths by the logarithmic divisor gains.
+
+Choose $a=1/((m+1)\sqrt{\tau_T})$. The limit in~\eqref{total} is $m/(m+1)<1$, so Proposition~\ref{lower} applies for every sufficiently large $k$. The limit on the right in~\eqref{benefit} becomes
+\begin{equation}\label{slope}
+ 4\sqrt{\tau_T}\,\frac{m(m-1)(2m-1)}{6(m+1)^3}
+       \longrightarrow \frac{4\sqrt{\tau_T}}3\qquad(m\to\infty).
+\end{equation}
+Given $b<C$, first choose $T$ so that $4\sqrt{\tau_T}/3>b$, then fix $m$ large enough for the left side of~\eqref{slope} to exceed $b$. With these parameters fixed,~\eqref{total} and~\eqref{benefit} give $I(k)>0$ and $\log I(k)>bL(k)$ eventually. This proves the assertion without a uniform prime number theorem in either parameter.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Finiteness follows from~\eqref{simp}. For each $\varepsilon>0$, the BBMST upper bound gives $I(k)\le\exp((C+\varepsilon)L(k))$ eventually. Proposition~\ref{liminf} gives eventual positivity and the matching lower bound. Thus $\log I(k)/L(k)\to C$, and $C>0$ gives the claimed equivalence.
+\end{proof}
+
+\section{Formalization and verification}\label{formal}
+The complete proof file is \code{Erdos1189.erdos_1189.parts.i.lean}. It imports Mathlib and the problem statement from \code{FormalConjectures/ErdosProblems/1189.lean} (Formal Conjectures Authors, Apache-2.0). The statement defines $I(k)$ using \code{Set.ncard}, which also returns zero on infinite sets. The lemma \code{Count1189.finiteCounts} supplies the finiteness needed to compare this count with a constructed family.
+
+\sect{Upstream code}
+Lines 27--7362 reproduce verbatim the proof body from \code{@gdyan2022}'s \code{proofs/Erdos1189.erdos_1189.variants.bbmst.lean}. The prime number theorem section adapts \code{PrimeNumberTheoremAnd} (Apache-2.0) and \code{@ldy985}'s Wiener--Ikehara extraction. The namespace \code{Erdos1189BBMST} proves the required upper estimate directly for irreducible sets, including the Simpson bound. These are upstream contributions.
+
+\sect{Lower bound and assembly}
+As recorded in lines 7364--7370, the prime layers and congruence arguments adapt the proof of part~(iii), which credits \href{https://www.starfleetmath.com/}{Star Fleet Math} and earlier work of Wouter van Doorn. The construction in \code{Count1189} postpones freshness of the anchor until closure. It counts families of partial sets, implements the block schedule, evaluates its gain and combines the two bounds. The formal index for $\lambda_t$ is $t-1$. The predicate \code{Ready} tracks upper bounds on exponents beyond each row's current endpoint.
+
+\sect{What the induction stores}
+A witness for \code{Many} is a finite family of distinct partial sets. Each set comes with the existence of a path to the common period. There is no need to store a preferred ordering of its moduli. The stronger predicate
+\[
+                  \code{Count1189.State}\ B\ n\ x\ D\ v
+\]
+requires a period $P\ge4$ with $2\mid P$, $3\nmid P$, a family of at least $\exp x$ partial $n$-sets, and the inequalities
+\[
+      d(P)\ge(B+1)\exp D,\qquad \nu_q(P)\le v(q)\quad(q>3\text{ prime}).
+\]
+The last component is useful when the period is existentially quantified. After processing rows $1,\ldots,t$ of block $j$, the condition \code{Ready} says for every $1\le r\le T$ that
+\[
+ p>\begin{cases}
+       (j+1)a\lambda_r X & r\le t,\\
+       ja\lambda_r X & r>t
+    \end{cases}
+ \quad\Longrightarrow\quad v(p)\le r-1.
+\]
+Thus the next cell can be checked before opening the existential witness for $P$. At $t=T$ this condition is precisely the starting condition of the next block.
+
+\sect{Answer convention}
+The target \code{Erdos1189.erdos_1189.parts.i} uses a placeholder answer function. The explicit \code{OMA.answer} is $k\mapsto C L(k)$ for $k>1$. The wrapper \code{OMA.solution} takes equality of the placeholder with this function as a premise, rewrites the target and invokes \code{Count1189.asymptotic} with the proved finiteness, prime number theorem and upper bound. This equality is part of the value-question interface. The equivalence with the explicit formula follows from those three inputs independently of the placeholder.
+\clearpage
+
+\subsection*{Verification record}
+The recorded Lean v4.33.1 run accepted the proof with zero warnings. The audit lists only the standard axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The file has 8,496 lines and 450,276 bytes. The source digest and audit identifier are
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+SHA-256 & \scriptsize\code{aaaac69a3b8707a836c8d061b5272b33b7b2941189e56d6cc1e0f3ef83417590}\\
+Audit & \small\code{OMA_AUDIT_b325663ea121ff7fddccbf6a33df4b99}
+\end{tabular}
+\end{center}
+\noindent The submission records are \href{https://lefttosolve.com/r/110648}{LeftToSolve receipt 110648} and \href{https://github.com/lefttosolve2/open-math-agents/pull/324086}{open-math-agents pull request 324086}. The accompanying \code{verification.txt} preserves the recorded verdict. The audit concerns the Lean theorem. The historical claims, figure and explanatory arguments in this article are outside its scope.
+
+\sect{Reading the audit}
+The verdict identifies \code{OMA.solution} as the checked declaration and lists the original answer placeholder in \code{skipAxiomsOf}. To locate the substantive result, start at line 8496. The three arguments there discharge the hypotheses of the equivalence at line 8420. The preceding calculation identifies the two ways of writing the constant by the identity
+\[
+ 1+\frac1{t+1}=\frac{t+2}{t+1}\qquad(t\ge0).
+\]
+All line references below use the complete submission, including the upstream code.
+
+\sect{AI assistance}
+Codex assisted with proof development, Lean~4 formalization and manuscript drafting. Antigravity assisted with coordination, literature screening and independent review. The Lean~4 kernel independently verified the formal proof. The correspondence with the exposition remains subject to mathematical review.
+
+{\small\raggedright\setlength{\parskip}{0pt}\bibliographystyle{plain}
+\bibliography{sources}}
+\clearpage
+\subsection*{Paper-to-Lean concordance}
+\noindent Starting lines refer to \code{Erdos1189.erdos_1189.parts.i.lean} with the digest above. Names are fully qualified as written in the source, including private declarations before Lean's internal name mangling. Grouped rows list the ingredients of a result.
+\begin{center}
+\fontsize{9}{11.5}\selectfont
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Paper & Lean declaration & Line\\
+\midrule
+Theorem~\ref{main} & \code{Count1189.asymptotic} & 8420\\
+ & \code{Count1189.finiteCounts} & 8459\\
+ & \code{Count1189.primeLimit} & 8470\\
+ & \code{OMA.answer} & 8478\\
+ & \code{OMA.solution} & 8482\\
+Simpson bound~\eqref{simp} & \code{Erdos1189BBMST.simpson_lcm_bound} & 3472\\
+ & \code{Erdos1189BBMST.lcm_le_two_pow} & 3501\\
+BBMST upper bound & \code{Erdos1189BBMST.bbmst_main} & 7054\\
+Lemma~\ref{lift} & \code{Count1189.single_forbidden_extension} & 7375\\
+ & \code{Count1189.exists_uncovered_extension} & 7403\\
+Proposition~\ref{anchor} & \code{Count1189.Frame.avoids_all_layers} & 7477\\
+ & \code{Count1189.Frame.withAnchor_covers} & 7567\\
+ & \code{Count1189.Frame.withAnchor_irreducible} & 7592\\
+Recovery and closure & \code{Count1189.Path.step} & 7688\\
+ & \code{Count1189.Many.step} & 7728\\
+ & \code{Count1189.State.finish} & 7942\\
+Binary layers & \code{Count1189.binary} & 7763\\
+ & \code{Count1189.start} & 7844\\
+Divisor count~\eqref{fresh} & \code{Count1189.fresh_count} & 7784\\
+Lemma~\ref{layer} & \code{Count1189.exp_choose} & 7816\\
+ & \code{Count1189.State.layer} & 7864\\
+ & \code{Count1189.State.cell} & 7917\\
+Schedule~\eqref{cells}--\eqref{accounts} & \code{Count1189.cell} & 7991\\
+ & \code{Count1189.W} & 7992\\
+ & \code{Count1189.D} & 7993\\
+ & \code{Count1189.income} & 7994\\
+ & \code{Count1189.Ready} & 8025\\
+Proposition~\ref{lower} & \code{Count1189.block} & 8028\\
+ & \code{Count1189.build} & 8067\\
+ & \code{Count1189.lower} & 8080\\
+Prime number theorem & \code{chebyshev_asymptotic} & 2693\\
+ & \code{Erdos1189BBMST.primeCounting_upper_pnt} & 5667\\
+ & \code{Count1189.pnt_ratio} & 8110\\
+Lemma~\ref{limits} & \code{Count1189.pi_scale} & 8176\\
+ & \code{Count1189.cells_limit} & 8219\\
+ & \code{Count1189.w_bounds} & 8242\\
+ & \code{Count1189.Ulim} & 8272\\
+ & \code{Count1189.Llim} & 8281\\
+ & \code{Count1189.Dlim} & 8291\\
+ & \code{Count1189.Ilim} & 8300\\
+Proposition~\ref{liminf}, \eqref{total}--\eqref{slope} & \code{Count1189.total_lim} & 8313\\
+ & \code{Count1189.benefit_lim} & 8324\\
+ & \code{Count1189.budget} & 8335\\
+ & \code{Count1189.gain_bound} & 8352\\
+ & \code{Count1189.slope_lim} & 8364\\
+ & \code{Count1189.below} & 8391\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\end{document}

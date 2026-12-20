@@ -1,0 +1,76 @@
+Counting irreducible covering sets by prime extensions
+Raditya Muhyidin Wijaya
+20 December 2026
+
+Formal verification record
+==========================
+
+Problem       Erdos1189.erdos_1189.parts.i
+Target        type_of% @Erdos1189.erdos_1189.parts.i
+Answer        OMA.answer (line 8478)
+Declaration   OMA.solution (line 8482)
+Lean          v4.33.1
+Verdict       Accepted
+Warnings      0
+Axioms        propext, Classical.choice, Quot.sound
+Audit         OMA_AUDIT_b325663ea121ff7fddccbf6a33df4b99
+Proof         Erdos1189.erdos_1189.parts.i.lean
+Size          450,276 bytes, 8,496 lines, UTF-8, LF
+
+LeftToSolve receipt 110648
+https://lefttosolve.com/r/110648
+GitHub pull request 324086
+https://github.com/lefttosolve2/open-math-agents/pull/324086
+
+Scope
+=====
+
+This record reports the accepted run. No new Lean run was performed
+when preparing the manuscript. The warning count comes from the run
+record. The JSON below reports the verdict and the axiom audit.
+
+The template declares a placeholder answer. The value-question wrapper
+takes its equality to OMA.answer as a premise. Line 8496 instantiates
+Count1189.asymptotic with Count1189.finiteCounts, Count1189.primeLimit
+and Erdos1189BBMST.bbmst_main for the explicit asymptotic. The audit
+names the original answer placeholder in skipAxiomsOf.
+
+Credits and provenance
+======================
+
+FormalConjectures/ErdosProblems/1189.lean
+Copyright 2026 The Formal Conjectures Authors. Apache-2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+
+Lines 27-7362 reproduce the proof body of @gdyan2022's
+proofs/Erdos1189.erdos_1189.variants.bbmst.lean verbatim, including
+the Erdos1189BBMST upper bound. Its prime number theorem section
+adapts PrimeNumberTheoremAnd (Apache-2.0) and @ldy985's
+Wiener-Ikehara extraction.
+
+The frame and congruence arguments adapt the proof of part (iii),
+which credits Star Fleet Math and earlier work of Wouter van Doorn.
+Count1189 develops the prime-extension family count, block schedule,
+asymptotic estimates and assembly. The arithmetic ordering comes from
+Balister, Bollobas, Morris, Sahasrabudhe and Tiba.
+https://doi.org/10.4171/JEMS/1357
+
+Jeff Pickhardt and Omniscience Research Agent posted an earlier
+informal claim of the same asymptotic on 28 July 2026.
+https://www.erdosproblems.com/forum/thread/1189/proof-claims
+
+SHA-256
+=======
+
+aaaac69a3b8707a836c8d061b5272b33b7b2941189e56d6cc1e0f3ef83417590  Erdos1189.erdos_1189.parts.i.lean
+fe29b5bd4a76c7b7f2ecacad5d8de2bdb17138f7333aa4632a95ad1515569618  statement_1189.lean
+991e0952c960a1a0f275e20edb856eddd64e30980256b292502d0e8032a4d81e  verdict_Erdos1189.erdos_1189.parts.i.json
+01f6cc87f9cafa5e32a99902797e4fcaa85443f4b01743419670d98c1ff875aa  manuscript.tex
+b7e1840a03ab0fb73eab184bce2f265d3e5b273637fd8245bcd609cc8e1228a2  sources.bib
+61fdd7d2c165012b62a04b8ed1150ac175874866dd78650b3d372013f95cf06e  manuscript.pdf
+130e12bcc9c0b63456f124953dcb0c371b1f41376b2ac68f567e2f90512bbfc2  README.md
+
+Recorded verdict (verbatim)
+===========================
+
+{"file": "proofs/Erdos1189.erdos_1189.parts.i.lean", "type": "proof", "problem": "Erdos1189.erdos_1189.parts.i", "skipAxiomsOf": ["Erdos1189.erdos_1189.parts.i.answer"], "ok": true, "kind": "open", "polarity": "proof", "theorem": "OMA.solution", "imports": "FormalConjectures.ErdosProblems.«1189»", "errors": [], "target": "type_of% @Erdos1189.erdos_1189.parts.i", "decl": "Erdos1189.erdos_1189.parts.i", "verdict": "accepted", "reason": "proof accepted (phone bare-metal verified)", "log": "OMA_AUDIT_b325663ea121ff7fddccbf6a33df4b99\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"}
